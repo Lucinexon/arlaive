@@ -24,38 +24,96 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out the main branch
-        uses: actions/checkout@v4
+      - name: Download committed source archive
+        run: |
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/Lucinexon/arlaive/main/crumbspire-source.tar.gz \
+            --output /tmp/crumbspire-source.tar.gz
+          mkdir -p project
+          tar -xzf /tmp/crumbspire-source.tar.gz -C project
+          test -f project/package.json
+          test -f project/index.html
+
+      - name: Commit extracted project files through GitHub API
+        uses: actions/github-script@v7
         with:
-          ref: main
-          fetch-depth: 0
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const root = path.resolve('project');
 
-      - name: Expand project source archive
-        run: |
-          test -f crumbspire-source.tar.gz
-          tar -xzf crumbspire-source.tar.gz -C .
-          rm crumbspire-source.tar.gz
+            async function walk(dir) {
+              const out = [];
+              for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, item.name);
+                if (item.isDirectory()) out.push(...await walk(full));
+                else if (item.isFile()) out.push(full);
+              }
+              return out;
+            }
 
-      - name: Commit imported project source
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "Import Crumbspire Kingdom source"
-            git push origin HEAD:main
-          fi
+            const branch = await github.rest.repos.getBranch({ owner, repo, branch: 'main' });
+            const parentSha = branch.data.commit.sha;
+            const baseTreeSha = branch.data.commit.commit.tree.sha;
+            const files = await walk(root);
+            core.info(`Uploading ${files.length} project files as Git blobs`);
+
+            const entries = [];
+            const concurrency = 6;
+            for (let i = 0; i < files.length; i += concurrency) {
+              const batch = files.slice(i, i + concurrency);
+              const created = await Promise.all(batch.map(async full => {
+                const content = fs.readFileSync(full).toString('base64');
+                const blob = await github.rest.git.createBlob({
+                  owner,
+                  repo,
+                  content,
+                  encoding: 'base64'
+                });
+                const rel = path.relative(root, full).split(path.sep).join('/');
+                const mode = (fs.statSync(full).mode & 0o111) ? '100755' : '100644';
+                return { path: rel, mode, type: 'blob', sha: blob.data.sha };
+              }));
+              entries.push(...created);
+              core.info(`Uploaded ${Math.min(i + concurrency, files.length)} / ${files.length}`);
+            }
+
+            const tree = await github.rest.git.createTree({
+              owner,
+              repo,
+              base_tree: baseTreeSha,
+              tree: entries
+            });
+            const commit = await github.rest.git.createCommit({
+              owner,
+              repo,
+              message: 'Import Crumbspire Kingdom game source',
+              tree: tree.data.sha,
+              parents: [parentSha]
+            });
+            await github.rest.git.updateRef({
+              owner,
+              repo,
+              ref: 'heads/main',
+              sha: commit.data.sha,
+              force: false
+            });
+            core.info(`Committed project source: ${commit.data.sha}`);
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install dependencies
+        working-directory: project
         run: npm install --no-audit --no-fund
 
       - name: Type-check and build production site
+        working-directory: project
         run: npm run build
 
       - name: Configure GitHub Pages
@@ -64,7 +122,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ./project/dist
 
       - name: Deploy to GitHub Pages
         id: deployment
