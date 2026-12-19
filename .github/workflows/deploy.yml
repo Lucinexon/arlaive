@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "crumbspire-source.tar.gz"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -17,36 +18,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  bootstrap:
-    runs-on: ubuntu-latest
-    outputs:
-      has_archive: ${{ steps.check.outputs.present }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: check
-        name: Check for uploaded project archive
-        run: |
-          if [ -f crumbspire-source.tar.gz ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "Waiting for crumbspire-source.tar.gz to be added to the repository."
-          fi
-
   build-and-deploy:
-    needs: bootstrap
-    if: needs.bootstrap.outputs.has_archive == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
-      - name: Import project source into repository
+      - name: Expand project source archive
         run: |
+          test -f crumbspire-source.tar.gz
           tar -xzf crumbspire-source.tar.gz -C .
           rm crumbspire-source.tar.gz
+
+      - name: Commit imported project source
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
@@ -59,11 +50,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build production site
+      - name: Type-check and build production site
         run: npm run build
 
       - name: Configure GitHub Pages
