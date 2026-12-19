@@ -1,0 +1,265 @@
+:root {
+  --cocoa: #3a1f16;
+  --caramel-dark: #5e3622;
+  --biscuit: #c68b59;
+  --dough: #f6d8a8;
+  --icing: #fff6e6;
+  --scrim: rgba(38, 19, 13, 0.76);
+  --orange-top: #ff8c2a;
+  --orange-bot: #df4e00;
+  --green-top: #62e655;
+  --green-bot: #1fa630;
+  --cyan-top: #47d1ff;
+  --cyan-bot: #0a86d9;
+  --gold-top: #ffe666;
+  --gold-bot: #efa300;
+  --magenta-top: #ff55b2;
+  --magenta-bot: #b8126c;
+  --crimson-top: #e83858;
+  --crimson-bot: #8f1028;
+  --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--cocoa);
+  color: var(--icing);
+  font-family: var(--font-body);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--cocoa);
+}
+
+/* Authentic CRK Multi-layered Wood/Caramel Panels */
+.crk-panel {
+  background: linear-gradient(180deg, #fff8eb 0%, #f7e4c1 100%);
+  color: var(--cocoa);
+  border: 3px solid var(--cocoa);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    inset 0 -3px 0 #dfb982,
+    0 5px 0 var(--cocoa),
+    0 10px 22px rgba(24, 10, 6, 0.45);
+}
+
+.crk-wood {
+  background: linear-gradient(180deg, #8b5535 0%, #5e3622 100%);
+  color: var(--icing);
+  border: 3px solid var(--cocoa);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 178, 0.4),
+    0 4px 0 var(--cocoa);
+}
+
+.crk-pill {
+  background: var(--scrim);
+  color: var(--icing);
+  border: 2.5px solid var(--cocoa);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 rgba(246, 216, 168, 0.35),
+    0 3px 0 rgba(20, 8, 4, 0.65);
+  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+.crk-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 0 2px 0 var(--cocoa), 0 0 2px var(--cocoa);
+  border: 3px solid var(--cocoa);
+  border-radius: 16px;
+  padding: 9px 18px;
+  cursor: pointer;
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), filter 0.1s;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.2),
+    0 4px 0 var(--cocoa);
+  min-height: 42px;
+}
+
+.crk-btn:active {
+  transform: translateY(3px) scale(0.95);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 1px 0 var(--cocoa);
+}
+
+.crk-btn:disabled {
+  filter: grayscale(0.6) brightness(0.8);
+  cursor: not-allowed;
+}
+
+.crk-btn-orange {
+  background: linear-gradient(180deg, var(--orange-top) 0%, var(--orange-bot) 100%);
+}
+.crk-btn-green {
+  background: linear-gradient(180deg, var(--green-top) 0%, var(--green-bot) 100%);
+}
+.crk-btn-cyan {
+  background: linear-gradient(180deg, var(--cyan-top) 0%, var(--cyan-bot) 100%);
+}
+.crk-btn-gold {
+  background: linear-gradient(180deg, var(--gold-top) 0%, var(--gold-bot) 100%);
+  color: #fffdf5;
+}
+.crk-btn-magenta {
+  background: linear-gradient(180deg, var(--magenta-top) 0%, var(--magenta-bot) 100%);
+}
+.crk-btn-crimson {
+  background: linear-gradient(180deg, var(--crimson-top) 0%, var(--crimson-bot) 100%);
+}
+
+.crk-title-stroke {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #fff;
+  text-shadow:
+    -2px -2px 0 var(--cocoa),
+    2px -2px 0 var(--cocoa),
+    -2px 2px 0 var(--cocoa),
+    2px 2px 0 var(--cocoa),
+    0 4px 0 var(--cocoa);
+}
+
+/* Animations */
+@keyframes cookieBounce {
+  0%, 100% { transform: translateY(0px) scale(1, 1); }
+  50% { transform: translateY(-8px) scale(0.98, 1.03); }
+}
+
+@keyframes cookieHop {
+  0% { transform: translateY(0) scale(1.12, 0.86); }
+  45% { transform: translateY(-38px) scale(0.92, 1.12); }
+  80% { transform: translateY(0) scale(1.1, 0.9); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes readyPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(92, 224, 82, 0.7), 0 4px 0 var(--cocoa); }
+  50% { box-shadow: 0 0 18px 4px rgba(92, 224, 82, 0.95), 0 4px 0 var(--cocoa); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.55); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Scrollbar polish */
+.crk-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.crk-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.crk-scroll::-webkit-scrollbar-thumb {
+  background: var(--biscuit);
+  border-radius: 99px;
+}
+
+/* Top bar */
+.top-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 30;
+  pointer-events: none;
+}
+.top-hud > * {
+  pointer-events: auto;
+}
+
+.bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  z-index: 30;
+  pointer-events: none;
+}
+.bottom-nav > * {
+  pointer-events: auto;
+}
+
+/* Mobile Responsive Overrides */
+@media (max-width: 767px) {
+  .crk-pill {
+    font-size: 11px;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+  .crk-btn {
+    padding: 7px 12px;
+    font-size: 13px;
+    min-height: 40px;
+    border-radius: 13px;
+  }
+  .bottom-nav {
+    gap: 6px;
+    padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav .crk-btn {
+    flex: 1;
+    padding: 7px 4px;
+    font-size: 11px;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 52px;
+  }
+  .hide-mobile {
+    display: none !important;
+  }
+}

@@ -1,12 +1,8 @@
-# Crumbspire Kingdom RPG
+# Crumbspire Kingdom
 
 A mobile-first 2.5D cookie RPG built with React, TypeScript, and Vite.
 
-## One-time source import
-
-The GitHub Pages workflow is configured. Upload the supplied `crumbspire-source.tar.gz` file to the repository root. On that push, GitHub Actions will expand the source files into the repository, install dependencies, build the production site, and deploy it to GitHub Pages.
-
-## Run locally after import
+## Run locally
 
 ```bash
 npm install
@@ -20,8 +16,16 @@ npm run build
 npm run preview
 ```
 
-After a successful deployment, the site will be available at:
+## GitHub Pages deployment
 
-https://lucinexon.github.io/arlaive/
+This repository includes a GitHub Actions workflow at `.github/workflows/deploy.yml`.
 
-The Vite configuration uses a relative asset base so the game works from the GitHub Pages project subpath.
+1. Push the project to the `main` branch of `Lucinexon/arlaive`.
+2. In the repository, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source.
+3. The workflow installs dependencies, runs the Vite production build, and deploys `dist/` whenever `main` is updated. It can also be started manually from **Actions**.
+
+After the first successful deployment, the project site URL should be:
+
+`https://lucinexon.github.io/arlaive/`
+
+The Vite configuration uses a relative asset base (`./`) so the app can load from a project-site subpath.
